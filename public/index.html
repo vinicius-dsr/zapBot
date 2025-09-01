@@ -3,9 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
   <title>Conect Whatsapp</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background: #3b3b45;
+      color: white;
+    }
+    #status {
+      font-weight: bold;
+      margin: 15px 0;
+    }
+  </style>
 </head>
 <body>
-  <h1>hello world</h1>
+  <h1>Zap Bot</h1>
+  <div id='status'>Waiting qrcode</div>
+  <div id='qrcode'></div>
+  <div id="info" style="display: none;"></div>
+  <script>
+    const socket=io()
+
+    socket.emit('getStatus');
+
+    socket.on('qr', qr => {
+      document.getElementById('status').innerHTML='Scan the QR code below';
+      document.getElementById('qrcode').innerHTML='';
+      document.getElementById('qrcode').style.display='block';
+      QRCode.toCanvas(document.createElement('canvas'), qr,(err, canvas) => {
+        if(!err) document.getElementById('qrcode').appendChild(canvas);
+      })
+    } )
+
+    socket.on('disconnected', reason => {
+      document.getElementyById('status').innerText='Disconnected: '+reason;
+      document.getElementyById('info').style.display='block';
+      document.getElementyById('qrcode').style.display='none';
+  })
+
+    socket.on('status', status => {
+      if (status === 'ready'){
+        document.getElementById('status').innerText="Whatsapp is ready";
+        document.getElementById('qrcode').style.display='none';
+      }else {
+        document.getElementById('status').innerText=status;
+        document.getElementById('qrcode').style.display='block';
+      }
+    })
+  </script>
 </body>
 </html>
