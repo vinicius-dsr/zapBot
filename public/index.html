@@ -5,55 +5,107 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="/socket.io/socket.io.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
-  <title>Conect Whatsapp</title>
+  <title>ZapBot - Conecte seu WhatsApp</title>
   <style>
     body {
-      font-family: Arial, sans-serif;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #3b3b45 0%, #23232b 100%);
+      color: #fff;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: #23232b;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      padding: 32px 24px 24px 24px;
+      max-width: 350px;
+      width: 100%;
       text-align: center;
-      margin-top: 50px;
-      background: #3b3b45;
-      color: white;
+      transition: box-shadow 0.2s;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+      color: #00e676;
+      text-shadow: 0 2px 8px #0004;
     }
     #status {
       font-weight: bold;
-      margin: 15px 0;
+      margin: 15px 0 20px 0;
+      font-size: 1.1rem;
+      color: #ffd600;
+      min-height: 24px;
+      transition: color 0.2s;
+    }
+    #qrcode {
+      margin: 0 auto 18px auto;
+      display: block;
+      min-height: 180px;
+    }
+    #info {
+      background: #ff1744;
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 12px;
+      display: none;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 500px) {
+      .container {
+        padding: 16px 8px;
+        max-width: 95vw;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
     }
   </style>
 </head>
 <body>
-  <h1>Zap Bot</h1>
-  <div id='status'>Waiting qrcode</div>
-  <div id='qrcode'></div>
-  <div id="info" style="display: none;"></div>
+  <div class="container">
+    <h1>ZapBot</h1>
+    <div id='status'>Aguardando QR Code...</div>
+    <div id='qrcode'></div>
+    <div id="info"></div>
+  </div>
   <script>
-    const socket=io()
+    const socket = io();
 
     socket.emit('getStatus');
 
     socket.on('qr', qr => {
-      document.getElementById('status').innerHTML='Scan the QR code below';
-      document.getElementById('qrcode').innerHTML='';
-      document.getElementById('qrcode').style.display='block';
-      QRCode.toCanvas(document.createElement('canvas'), qr,(err, canvas) => {
-        if(!err) document.getElementById('qrcode').appendChild(canvas);
-      })
-    } )
+      document.getElementById('status').innerHTML = 'Escaneie o QR Code abaixo';
+      document.getElementById('qrcode').innerHTML = '';
+      document.getElementById('qrcode').style.display = 'block';
+      QRCode.toCanvas(document.createElement('canvas'), qr, (err, canvas) => {
+        if (!err) document.getElementById('qrcode').appendChild(canvas);
+      });
+      document.getElementById('info').style.display = 'none';
+    });
 
     socket.on('disconnected', reason => {
-      document.getElementyById('status').innerText='Disconnected: '+reason;
-      document.getElementyById('info').style.display='block';
-      document.getElementyById('qrcode').style.display='none';
-  })
+      document.getElementById('status').innerText = 'Desconectado: ' + reason;
+      document.getElementById('info').innerText = 'Por favor, recarregue a página ou tente novamente.';
+      document.getElementById('info').style.display = 'block';
+      document.getElementById('qrcode').style.display = 'none';
+    });
 
     socket.on('status', status => {
-      if (status === 'ready'){
-        document.getElementById('status').innerText="Whatsapp is ready";
-        document.getElementById('qrcode').style.display='none';
-      }else {
-        document.getElementById('status').innerText=status;
-        document.getElementById('qrcode').style.display='block';
+      if (status === 'ready') {
+        document.getElementById('status').innerText = "WhatsApp conectado!";
+        document.getElementById('qrcode').style.display = 'none';
+        document.getElementById('info').style.display = 'none';
+      } else {
+        document.getElementById('status').innerText = "Aguardando conexão...";
+        document.getElementById('qrcode').style.display = 'block';
       }
-    })
+    });
   </script>
 </body>
 </html>
